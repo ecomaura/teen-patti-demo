@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Teen Patti – Free Practice</title>
+<link href="https://fonts.googleapis.com/css2?family=Rozha+One&display=swap" rel="stylesheet">
+<style>
+:root{--plum:#2a1033;--felt:#4a1530;--felt2:#5c1c3b;--gold:#f4a62a;--ivory:#fbf3e0;--teal:#1f8a70;--red:#c8342f;--mut:#cdb9c4}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--plum);color:var(--ivory);min-height:100vh;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+h1,h2{font-family:"Rozha One",Georgia,serif;font-weight:400;margin:0 0 .5rem;color:var(--gold)}
+.scr{max-width:520px;margin:0 auto;padding:20px 16px}
+.card-box{background:var(--felt);border-radius:14px;padding:16px;margin:12px 0;border:1px solid #7a2c52}
+input,select{width:100%;padding:12px;border-radius:10px;border:1px solid #7a2c52;background:#33123f;color:var(--ivory);font-size:16px;margin:6px 0}
+button{font:inherit;font-weight:600;padding:12px 14px;border:0;border-radius:10px;background:var(--gold);color:#2a1033;cursor:pointer}
+button:disabled{opacity:.35;cursor:not-allowed}
+button.alt{background:transparent;color:var(--ivory);border:1px solid var(--mut)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--ivory);outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+.note{font-size:13px;color:var(--mut);line-height:1.4}
+.game{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #7a2c52}
+.game:last-child{border:0}.game small{display:block;color:var(--mut)}
+.tag{font-size:12px;padding:3px 8px;border-radius:20px;background:#33123f;color:var(--mut)}
+.bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.coins{font-weight:700;color:var(--gold)}
+.table{background:radial-gradient(ellipse at center,var(--felt2),var(--felt));border-radius:18px;padding:12px;border:2px solid var(--gold)}
+.pot{text-align:center;margin:6px 0 10px}.pot b{font-family:"Rozha One",Georgia,serif;font-size:32px;color:var(--gold);font-weight:400}
+.seat{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:10px;margin:6px 0;background:#00000030;border:2px solid transparent}
+.seat.turn{border-color:var(--gold)}.seat.fold{opacity:.45}
+.seat small{display:block;color:var(--mut)}
+.cd{display:inline-flex;align-items:center;justify-content:center;width:38px;height:54px;margin-left:4px;border-radius:6px;background:var(--ivory);color:#1a1a1a;font-weight:700;font-size:15px}
+.cd.r{color:var(--red)}.cd.back{background:repeating-linear-gradient(45deg,#7a2c52,#7a2c52 4px,#5c1c3b 4px,#5c1c3b 8px);border:2px solid var(--ivory)}
+.me .cd{width:46px;height:64px;font-size:18px}
+.ctl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+#log{max-height:110px;overflow:auto;font-size:13px;color:var(--mut);line-height:1.5}
+.msg{text-align:center;font-weight:600;min-height:22px;margin-top:6px}
+@media(prefers-reduced-motion:no-preference){.seat{transition:border-color .2s}}
+</style></head><body>
+
+<section class="scr" id="login">
+ <h1>Teen Patti</h1>
+ <p class="note">Free practice tables. Coins are virtual and can't be bought, sold or cashed out. 18+ only.</p>
+ <div class="card-box">
+  <label for="mob">Mobile number</label>
+  <input id="mob" type="tel" inputmode="numeric" maxlength="10" placeholder="10-digit number">
+  <button id="sendOtp" style="width:100%">Send OTP</button>
+  <div id="otpBox" hidden>
+   <p class="note" id="otpHint"></p>
+   <label for="otp">Enter OTP</label>
+   <input id="otp" inputmode="numeric" maxlength="4">
+   <button id="verify" style="width:100%">Verify OTP</button>
+  </div>
+  <p class="note">Demo build: no SMS is sent. The OTP appears on screen.</p>
+ </div>
+</section>
+
+<section class="scr" id="uname" hidden>
+ <h2>Choose a username</h2>
+ <div class="card-box">
+  <input id="un" maxlength="14" placeholder="At least 3 characters">
+  <button id="saveName" style="width:100%">Enter lobby</button>
+ </div>
+</section>
+
+<section class="scr" id="dash" hidden>
+ <div class="bar"><h2 id="hi"></h2><span class="coins">🪙 <span id="dcoins"></span></span></div>
+ <div class="card-box" id="games"></div>
+ <h2 style="font-size:22px">Teen Patti tables</h2>
+ <div class="card-box" id="tables"></div>
+ <button id="claim" hidden style="width:100%">Claim 1,000 free coins</button>
+ <div class="card-box"><b>Your recent hands</b><div id="hist" class="note">None yet.</div></div>
+ <button class="alt" id="toAdmin" style="width:100%">Bot settings (admin demo)</button>
+</section>
+
+<section class="scr" id="admin" hidden>
+ <h2>Bot settings</h2>
+ <div class="card-box">
+  <label for="bn">Number of bots</label>
+  <select id="bn"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select>
+  <label for="bl">Difficulty</label>
+  <select id="bl"><option value="easy">Beginner</option><option value="medium" selected>Intermediate</option><option value="hard">Advanced</option></select>
+  <label for="bs">Playing speed</label>
+  <select id="bs"><option value="400">Fast</option><option value="900" selected>Normal</option><option value="1600">Slow</option></select>
+  <p class="note">Bots are always labeled (BOT) and play from their own cards only. Settings apply to the next table you join.</p>
+  <button id="saveBots" style="width:100%">Save</button>
+ </div>
+</section>
+
+<section class="scr" id="game" hidden>
+ <div class="bar"><b id="tname"></b><span class="coins">🪙 <span id="bal"></span></span></div>
+ <div class="table">
+  <div class="pot"><div class="note">Pot</div><b id="pot">0</b><div class="note">Stake <span id="stake"></span></div></div>
+  <div id="seats"></div>
+  <div class="msg" id="msg"></div>
+ </div>
+ <div class="ctl">
+  <button id="bSee" class="alt">See cards</button>
+  <button id="bPack" class="alt">Pack</button>
+  <button id="bChal">Chaal</button>
+  <button id="bRaise">Raise ×2</button>
+  <button id="bShow" style="grid-column:span 2">Show</button>
+  <button id="bNext" hidden style="grid-column:span 2">Next hand</button>
+  <button id="bExit" class="alt" style="grid-column:span 2">Exit table</button>
+ </div>
+ <div class="card-box"><b>Table log</b><div id="log"></div></div>
+</section>
+
+<script>
+const $=s=>document.querySelector(s);
+const S={coins:5000,user:'',bots:{n:3,level:'medium',speed:900},hist:[]};
+const TABLES=[['Beginner',100],['Silver',500],['Gold',1000],['Platinum',5000]];
+const SU=['♠','♥','♦','♣'],RK=['2','3','4','5','6','7','8','9','10','J','Q','K','A'];
+const CAT=['','High card','Pair','Color','Sequence','Pure sequence','Trail'];
+const fmt=n=>n.toLocaleString('en-IN');
+function show(id){document.querySelectorAll('.scr').forEach(e=>e.hidden=e.id!==id)}
+
+/* Login */
+let otp='';
+$('#sendOtp').onclick=()=>{
+ if(!/^\d{10}$/.test($('#mob').value.trim())){alert('Enter a 10-digit mobile number.');return}
+ otp=String(1000+Math.floor(Math.random()*9000));
+ $('#otpBox').hidden=false;$('#otpHint').textContent='Demo OTP: '+otp};
+$('#verify').onclick=()=>{$('#otp').value===otp?show('uname'):alert('Wrong OTP. Try again.')};
+$('#saveName').onclick=()=>{const u=$('#un').value.trim();if(u.length<3){alert('Username needs at least 3 characters.');return}S.user=u;dash()};
+
+/* Dashboard */
+function dash(){
+ $('#hi').textContent='Hi, '+S.user;$('#dcoins').textContent=fmt(S.coins);
+ $('#games').innerHTML=[['Teen Patti','Multiplayer card game',1],['Indian Rummy','13-card rummy'],['Blackjack','Classic 21 card game'],['Andar Bahar','Traditional Indian card game']]
+  .map(g=>`<div class="game"><div><b>${g[0]}</b><small>${g[1]}</small></div>${g[2]?'<span class="tag" style="background:var(--teal);color:#fff">Play below</span>':'<span class="tag">Coming soon</span>'}</div>`).join('');
+ $('#tables').innerHTML=TABLES.map((t,i)=>`<div class="game"><div><b>${t[0]}</b><small>Entry ${fmt(t[1])} coins · Boot ${t[1]/20}</small></div><button data-t="${i}" ${S.coins<t[1]?'disabled':''}>Join</button></div>`).join('');
+ document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>start(TABLES[b.dataset.t]));
+ $('#claim').hidden=S.coins>=100;
+ $('#hist').innerHTML=S.hist.length?S.hist.slice(-6).reverse().map(h=>`<div>${h}</div>`).join(''):'None yet.';
+ show('dash')}
+$('#claim').onclick=()=>{S.coins+=1000;dash()};
+$('#toAdmin').onclick=()=>show('admin');
+$('#saveBots').onclick=()=>{S.bots={n:+$('#bn').value,level:$('#bl').value,speed:+$('#bs').value};dash()};
+
+/* Hand scoring */
+function deck(){const d=[];for(let s=0;s<4;s++)for(let r=0;r<13;r++)d.push({s,r});
+ for(let i=d.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]]}return d}
+function score(h){
+ const v=h.map(c=>c.r+2).sort((a,b)=>b-a),flush=h.every(c=>c.s===h[0].s);
+ let seq=false,top=v[0];
+ if(v[0]-v[1]===1&&v[1]-v[2]===1)seq=true;
+ else if(v[0]===14&&v[1]===3&&v[2]===2){seq=true;top=15}
+ const trail=v[0]===v[1]&&v[1]===v[2],pair=v[0]===v[1]||v[1]===v[2];
+ const hi=v[0]*10000+v[1]*100+v[2];
+ if(trail)return 6e6+v[0];
+ if(seq&&flush)return 5e6+top;
+ if(seq)return 4e6+top;
+ if(flush)return 3e6+hi;
+ if(pair){const p=v[0]===v[1]?v[0]:v[1],k=v[0]===v[1]?v[2]:v[0];return 2e6+p*100+k}
+ return 1e6+hi}
+const cat=sc=>Math.floor(sc/1e6);
+
+/* Game */
+let G=null;
+const alive=()=>G.p.filter(p=>!p.fold);
+const cost=(p,m=1)=>G.stake*m*(p.seen?2:1);
+const log=t=>{G.log.unshift(t)};
+function start(t){
+ if(S.coins<t[1])return;
+ const names=['Raj','Meera','Vikram','Anaya','Kabir'];
+ G={tbl:t,boot:t[1]/20,cap:t[1]/20*16,log:[],over:true,busy:false,
+  p:[{n:'You',bot:false,coins:S.coins}]};
+ for(let i=0;i<S.bots.n;i++)G.p.push({n:names[i]+' (BOT)',bot:true,coins:t[1]*10});
+ $('#tname').textContent=t[0]+' table';
+ show('game');newHand()}
+function newHand(){
+ if(G.p[0].coins<G.boot){alert('Not enough coins for the boot. Returning to lobby.');return exit()}
+ const d=deck();G.pot=0;G.stake=G.boot;G.rounds=0;G.over=false;G.t=0;G.log=[];$('#msg').textContent='';
+ G.p.forEach(p=>{p.hand=[d.pop(),d.pop(),d.pop()];p.seen=false;p.fold=false;
+  if(p.coins<G.boot){p.fold=true}else{p.coins-=G.boot;G.pot+=G.boot}});
+ log('New hand. Boot '+G.boot+' each.');render();turn()}
+function nextPlayer(){
+ if(G.over)return;
+ if(alive().length===1)return finish(alive()[0],false);
+ const prev=G.t;
+ do{G.t=(G.t+1)%G.p.length}while(G.p[G.t].fold);
+ if(G.t<=prev)G.rounds++;
+ if(G.rounds>=8){log('Round limit reached. Showdown.');return showdown()}
+ render();turn()}
+function turn(){
+ const p=G.p[G.t];
+ if(!p.bot){render();return}
+ G.busy=true;render();
+ setTimeout(()=>{G.busy=false;botAct(p)},S.bots.speed)}
+function showdown(){const w=alive().reduce((a,b)=>score(b.hand)>score(a.hand)?b:a);finish(w,true)}
+function act(p,a){
+ if(a==='pack'){p.fold=true;log(p.n+' packed');return}
+ if(a==='raise')G.stake=Math.min(G.stake*2,G.cap);
+ const c=cost(p);p.coins-=c;G.pot+=c;
+ if(a==='show'){
+  log(p.n+' asked for a show ('+c+')');
+  const o=alive().find(x=>x!==p);
+  return finish(score(p.hand)>score(o.hand)?p:o,true)}
+ log(p.n+(a==='raise'?' raised to ':' chaal ')+c)}
+function botAct(p){
+ if(G.over)return;
+ if(G.rounds>=1)p.seen=true;
+ const sc=score(p.hand),k=cat(sc),L=S.bots.level,c=cost(p),r=Math.random();
+ if(p.coins<c){act(p,'pack');return nextPlayer()}
+ const str=k>=4?1:k===3?.7:k===2?.5:(sc%1e6>140000?.25:.1);
+ let a='chal';
+ if(L==='easy'){a=r<.2?'pack':r<.9?'chal':'raise'}
+ else{
+  const th=L==='hard'?.35:.25,bluff=L==='hard'?.12:.04;
+  if(p.seen&&str<th&&r>bluff)a='pack';
+  else if(str>=.7&&r<.4)a='raise'}
+ if(a!=='pack'&&alive().length===2&&G.rounds>=2&&Math.random()<.35)a='show';
+ if(a==='raise'&&p.coins<G.stake*2*(p.seen?2:1))a='chal';
+ act(p,a);nextPlayer()}
+function finish(w,reveal){
+ G.over=true;w.coins+=G.pot;
+ log(w.n+' wins '+fmt(G.pot)+(reveal?' with '+CAT[cat(score(w.hand))]:''));
+ $('#msg').textContent=(w.bot?w.n:'You')+' won '+fmt(G.pot)+' coins'+(reveal?' · '+CAT[cat(score(w.hand))]:'');
+ S.hist.push(`${G.tbl[0]} table: ${w===G.p[0]?'won +'+fmt(G.pot):'lost hand'}`);
+ render()}
+function render(){
+ const me=G.p[0],myTurn=G.t===0&&!G.over&&!me.fold&&!G.busy;
+ $('#pot').textContent=fmt(G.pot);$('#stake').textContent=fmt(G.stake);$('#bal').textContent=fmt(me.coins);
+ $('#seats').innerHTML=G.p.map((p,i)=>{
+  const hide=G.over?false:(i===0?!p.seen:true);
+  const hand=p.hand?p.hand.map(c=>hide?'<span class="cd back"></span>':`<span class="cd ${c.s==1||c.s==2?'r':''}">${RK[c.r]}${SU[c.s]}</span>`).join(''):'';
+  const lab=!hide&&p.hand?CAT[cat(score(p.hand))]:(p.fold?'packed':p.seen&&i===0?'seen':'blind');
+  return `<div class="seat ${i===0?'me':''} ${G.t===i&&!G.over?'turn':''} ${p.fold?'fold':''}"><div><b>${p.n}</b><small>🪙 ${fmt(p.coins)} · ${p.fold&&!G.over?'packed':lab}</small></div><div>${hand}</div></div>`}).join('');
+ const c=cost(me),c2=G.stake*2*(me.seen?2:1);
+ $('#bSee').disabled=!myTurn||me.seen;
+ $('#bPack').disabled=!myTurn;
+ $('#bChal').disabled=!myTurn||me.coins<c;$('#bChal').textContent='Chaal '+fmt(c);
+ $('#bRaise').disabled=!myTurn||G.stake>=G.cap||me.coins<c2;
+ $('#bShow').disabled=!myTurn||alive().length!==2||me.coins<c;
+ $('#bNext').hidden=!G.over;
+ if(!G.over)$('#msg').textContent=G.t===0?(me.fold?'':'Your turn'):G.p[G.t].n+' is thinking…';
+ $('#log').innerHTML=G.log.slice(0,12).map(t=>`<div>${t}</div>`).join('')}
+function human(a){
+ if(G.t!==0||G.over)return;
+ act(G.p[0],a);if(!G.over)nextPlayer()}
+$('#bSee').onclick=()=>{G.p[0].seen=true;log('You looked at your cards');render()};
+$('#bChal').onclick=()=>human('chal');
+$('#bRaise').onclick=()=>human('raise');
+$('#bShow').onclick=()=>human('show');
+$('#bPack').onclick=()=>human('pack');
+$('#bNext').onclick=newHand;
+function exit(){S.coins=G.p[0].coins;G.over=true;G=null;dash()}
+$('#bExit').onclick=()=>{if(!G.over&&!confirm('Leave now? Your bets in this hand are lost.'))return;exit()};
+$('#bNext').addEventListener('click',()=>{S.coins=G.p[0].coins});
+</script>
+</body></html>
